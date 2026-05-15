@@ -13,7 +13,7 @@
 //! use std::path::PathBuf;
 //!
 //! # fn main() -> Result<(), Box<dyn std::error::Error>> {
-//! let path = PathBuf::from("./test_vault");
+//! let path = PathBuf::from("./test_vault.ndbx");
 //! let master_pw = "my_secure_master_password";
 //!
 //! // Create a new vault
