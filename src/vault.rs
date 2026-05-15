@@ -1,19 +1,19 @@
-use secrecy::ExposeSecret;
 use crate::account::{Account, Role};
 use crate::crypto;
 use crate::error::{Error, Result};
 use crate::store;
 use neuxdb::Database;
+use secrecy::ExposeSecret;
 use secrecy::SecretString;
-use std::path::Path;
+use std::path::PathBuf;
 use uuid::Uuid;
 pub struct Vault {
     db: Database,
     kek: SecretString,
 }
 impl Vault {
-    pub fn create(db_path: impl AsRef<Path>, master_password: &str) -> Result<Self> {
-        let db = Database::create(db_path, master_password)?;
+    pub fn create(db_path: impl Into<PathBuf>, master_password: &str) -> Result<Self> {
+        let db = Database::create(db_path.into(), master_password)?;
         let kek = crypto::derive_kek(master_password)?;
         let mut vault = Self { db, kek };
         vault.db.create_table("accounts", vec![])?;
@@ -21,8 +21,8 @@ impl Vault {
         vault.db.commit()?;
         Ok(vault)
     }
-    pub fn open(db_path: impl AsRef<Path>, master_password: &str) -> Result<Self> {
-        let db = Database::open(db_path, master_password)?;
+    pub fn open(db_path: impl Into<PathBuf>, master_password: &str) -> Result<Self> {
+        let db = Database::open(db_path.into(), master_password)?;
         let kek = crypto::derive_kek(master_password)?;
         let mut vault = Self { db, kek };
         store::init_accounts_table(&mut vault.db)?;
