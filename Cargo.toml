@@ -2,6 +2,32 @@
 name = "age-vault"
 version = "0.1.0"
 edition = "2024"
+description = "A secure vault for managing age-encrypted accounts and data."
+authors = ["neuxdotdev <neuxdev1@gmail.com>"]  
+license = "MIT"
+repository = "https://github.com/neuxdotdev/age-vault"
+homepage = "https://github.com/neuxdotdev/age-vault"
+documentation = "https://docs.rs/age-vault"
+readme = "README"
+keywords = ["crypto", "encryption", "age", "security", "wrapper"]
+categories = ["cryptography", "development-tools", "accounts"]
+exclude = [
+    "/.github",
+    "/.vscode",
+    "/.idea",
+    "/target",
+    "/.git",
+    "*.rs.bak",
+    "Cargo.lock",       
+    "tests/fixtures/*.tmp",
+    "bench/**/*",       
+    "example/**/*"      
+]
+
+[package.metadata.docs.rs]
+all-features = true
+rustdoc-args = ["--cfg", "docsrs"]
+targets = ["x86_64-unknown-linux-gnu", "aarch64-apple-darwin", "wasm32-unknown-unknown"]
 
 [dependencies]
 age-crypto = "0.2.0"
@@ -20,3 +46,9 @@ rand = "0.8"
 
 [dev-dependencies]
 criterion = "0.8.2"
+
+[lints.rust]
+unsafe_code = "warn"
+missing_docs = "warn"
+unused = "warn"
+deprecated = "warn"
