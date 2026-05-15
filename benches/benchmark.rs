@@ -1,3 +1,5 @@
+//! Benchmark Check
+
 use age_vault::{Role, Vault};
 use criterion::{Criterion, criterion_group, criterion_main};
 use std::env;
