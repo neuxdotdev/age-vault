@@ -1,5 +1,6 @@
 use crate::account::Account;
 use crate::error::Result;
+use base64::Engine;
 use neuxdb::ColumnType;
 use neuxdb::Database;
 const ACCOUNTS_TABLE: &str = "accounts";
@@ -21,7 +22,8 @@ pub fn init_accounts_table(db: &mut Database) -> Result<()> {
     Ok(())
 }
 pub fn save_account(db: &mut Database, account: &Account) -> Result<()> {
-    let enc_key_b64 = base64::encode(&account.encrypted_secret_key);
+    let enc_key_b64 =
+        base64::engine::general_purpose::STANDARD.encode(&account.encrypted_secret_key);
     let role_str = serde_json::to_string(&account.role)?;
     let row = vec![
         account.id.clone().into(),
@@ -45,7 +47,8 @@ pub fn load_accounts(db: &Database) -> Result<Vec<Account>> {
         let public_key = row[3].to_string();
         let enc_key_b64 = row[4].to_string();
         let enabled = row[5].to_string().parse::<bool>().unwrap_or(false);
-        let encrypted_secret_key = base64::decode(&enc_key_b64)
+        let encrypted_secret_key = base64::engine::general_purpose::STANDARD
+            .decode(&enc_key_b64)
             .map_err(|e| crate::error::Error::DecryptionFailed(e.to_string()))?;
         accounts.push(Account {
             id,
