@@ -27,3 +27,8 @@ pub enum Error {
     EncryptionFailed(String),
 }
 pub type Result<T> = std::result::Result<T, Error>;
+impl From<argon2::password_hash::Error> for Error {
+    fn from(err: argon2::password_hash::Error) -> Self {
+        Error::Kdf(err.to_string())
+    }
+}
