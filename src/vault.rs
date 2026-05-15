@@ -3,28 +3,34 @@ use crate::crypto;
 use crate::error::{Error, Result};
 use crate::store;
 use neuxdb::Database;
-use secrecy::ExposeSecret;
-use secrecy::SecretString;
+use rand::RngCore;
+use secrecy::{ExposeSecret, SecretString};
 use std::path::PathBuf;
 use uuid::Uuid;
 pub struct Vault {
     db: Database,
     kek: SecretString,
+    salt: Vec<u8>,
 }
 impl Vault {
     pub fn create(db_path: impl Into<PathBuf>, master_password: &str) -> Result<Self> {
         let db = Database::create(db_path.into(), master_password)?;
-        let kek = crypto::derive_kek(master_password)?;
-        let mut vault = Self { db, kek };
-        vault.db.create_table("accounts", vec![])?;
+        let mut salt = vec![0u8; 16];
+        rand::thread_rng().fill_bytes(&mut salt);
+        let kek = crypto::derive_kek(master_password, &salt)?;
+        let mut vault = Self { db, kek, salt };
         store::init_accounts_table(&mut vault.db)?;
+        store::init_metadata_table(&mut vault.db)?;
+        store::save_metadata_salt(&mut vault.db, &vault.salt)?;
         vault.db.commit()?;
         Ok(vault)
     }
     pub fn open(db_path: impl Into<PathBuf>, master_password: &str) -> Result<Self> {
-        let db = Database::open(db_path.into(), master_password)?;
-        let kek = crypto::derive_kek(master_password)?;
-        let mut vault = Self { db, kek };
+        let mut db = Database::open(db_path.into(), master_password)?;
+        store::init_metadata_table(&mut db)?;
+        let salt = store::load_metadata_salt(&db)?;
+        let kek = crypto::derive_kek(master_password, &salt)?;
+        let mut vault = Self { db, kek, salt };
         store::init_accounts_table(&mut vault.db)?;
         Ok(vault)
     }
