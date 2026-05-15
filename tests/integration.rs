@@ -1,4 +1,4 @@
-use age_vault::{Account, Error, Result, Role, Vault};
+use age_vault::{Error, Result, Role, Vault};
 use std::env;
 use std::fs;
 use uuid::Uuid;
