@@ -1,9 +1,10 @@
 use crate::account::Account;
-use crate::error::Result;
+use crate::error::{Error, Result};
 use base64::Engine;
 use neuxdb::ColumnType;
 use neuxdb::Database;
 const ACCOUNTS_TABLE: &str = "accounts";
+const METADATA_TABLE: &str = "_metadata";
 pub fn init_accounts_table(db: &mut Database) -> Result<()> {
     if db.list_tables().contains(&ACCOUNTS_TABLE.to_string()) {
         return Ok(());
@@ -46,10 +47,12 @@ pub fn load_accounts(db: &Database) -> Result<Vec<Account>> {
         let role: crate::account::Role = serde_json::from_str(&row[2].to_string())?;
         let public_key = row[3].to_string();
         let enc_key_b64 = row[4].to_string();
-        let enabled = row[5].to_string().parse::<bool>().unwrap_or(false);
+        let enabled = row[5].to_string().parse::<bool>().map_err(|e| {
+            Error::DecryptionFailed(format!("Invalid bool for account {}: {}", id, e))
+        })?;
         let encrypted_secret_key = base64::engine::general_purpose::STANDARD
             .decode(&enc_key_b64)
-            .map_err(|e| crate::error::Error::DecryptionFailed(e.to_string()))?;
+            .map_err(|e| Error::DecryptionFailed(e.to_string()))?;
         accounts.push(Account {
             id,
             name,
@@ -60,4 +63,37 @@ pub fn load_accounts(db: &Database) -> Result<Vec<Account>> {
         });
     }
     Ok(accounts)
+}
+pub fn init_metadata_table(db: &mut Database) -> Result<()> {
+    if db.list_tables().contains(&METADATA_TABLE.to_string()) {
+        return Ok(());
+    }
+    db.create_table(
+        METADATA_TABLE,
+        vec![("key", ColumnType::Text), ("value", ColumnType::Text)],
+    )?;
+    Ok(())
+}
+pub fn save_metadata_salt(db: &mut Database, salt: &[u8]) -> Result<()> {
+    let salt_b64 = base64::engine::general_purpose::STANDARD.encode(salt);
+    let row = vec!["salt".into(), salt_b64.into()];
+    db.insert(METADATA_TABLE, row)?;
+    Ok(())
+}
+pub fn load_metadata_salt(db: &Database) -> Result<Vec<u8>> {
+    let rows = db.select(
+        METADATA_TABLE,
+        None,
+        Some(&|row| row[0].to_string() == "salt"),
+    )?;
+    if rows.is_empty() {
+        return Err(Error::DecryptionFailed(
+            "Salt metadata not found in vault".into(),
+        ));
+    }
+    let salt_b64 = rows[0][1].to_string();
+    let salt = base64::engine::general_purpose::STANDARD
+        .decode(salt_b64)
+        .map_err(|e| Error::DecryptionFailed(format!("Invalid salt base64: {}", e)))?;
+    Ok(salt)
 }
