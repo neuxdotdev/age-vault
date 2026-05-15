@@ -67,7 +67,7 @@ impl Vault {
     /// # Parameters
     ///
     /// * `db_path` - Filesystem path where the database will be stored. Must have `.ndbx` extension.
-    /// * `master_password` - The master password used to derive the KEK.
+    /// * `master_password` - The master password used to derive the KEK. Must be at least 8 characters.
     ///
     /// # Returns
     ///
@@ -75,7 +75,7 @@ impl Vault {
     ///
     /// # Errors
     ///
-    /// Returns [`Error::Db`] if database creation fails.
+    /// Returns [`Error::Db`] if database creation fails (e.g., password too weak).
     /// Returns [`Error::Kdf`] if key derivation fails.
     /// Returns [`Error::Io`] or other errors from underlying stores.
     ///
@@ -183,7 +183,7 @@ impl Vault {
     /// # use std::path::PathBuf;
     /// # fn main() -> Result<(), Box<dyn std::error::Error>> {
     /// let path = PathBuf::from("./test_vault_add.ndbx");
-    /// let mut vault = Vault::create(&path, "master")?;
+    /// let mut vault = Vault::create(&path, "master123")?;
     /// let account = vault.add_account("bob", Role::User)?;
     /// assert_eq!(account.name, "bob");
     /// std::fs::remove_file(path)?;
@@ -236,7 +236,7 @@ impl Vault {
     /// # use std::path::PathBuf;
     /// # fn main() -> Result<(), Box<dyn std::error::Error>> {
     /// let path = PathBuf::from("./test_vault_remove.ndbx");
-    /// let mut vault = Vault::create(&path, "master")?;
+    /// let mut vault = Vault::create(&path, "master123")?;
     /// vault.add_account("charlie", Role::User)?;
     /// vault.remove_account("charlie")?;
     /// let accounts = vault.list_accounts()?;
@@ -274,7 +274,7 @@ impl Vault {
     /// # use std::path::PathBuf;
     /// # fn main() -> Result<(), Box<dyn std::error::Error>> {
     /// let path = PathBuf::from("./test_vault_list.ndbx");
-    /// let mut vault = Vault::create(&path, "master")?;
+    /// let mut vault = Vault::create(&path, "master123")?;
     /// vault.add_account("alice", Role::Admin)?;
     /// vault.add_account("bob", Role::User)?;
     /// let accounts = vault.list_accounts()?;
@@ -317,7 +317,7 @@ impl Vault {
     /// # use std::path::PathBuf;
     /// # fn main() -> Result<(), Box<dyn std::error::Error>> {
     /// let path = PathBuf::from("./test_vault_encrypt.ndbx");
-    /// let mut vault = Vault::create(&path, "master")?;
+    /// let mut vault = Vault::create(&path, "master123")?;
     /// vault.add_account("alice", Role::Admin)?;
     /// let data = b"top secret";
     /// let cipher = vault.encrypt_for(&["alice"], data)?;
@@ -368,7 +368,7 @@ impl Vault {
     /// # use std::path::PathBuf;
     /// # fn main() -> Result<(), Box<dyn std::error::Error>> {
     /// let path = PathBuf::from("./test_vault_decrypt.ndbx");
-    /// let mut vault = Vault::create(&path, "master")?;
+    /// let mut vault = Vault::create(&path, "master123")?;
     /// vault.add_account("alice", Role::Admin)?;
     /// let original = b"secret message";
     /// let cipher = vault.encrypt_for(&["alice"], original)?;
