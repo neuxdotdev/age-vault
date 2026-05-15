@@ -77,6 +77,7 @@ pub fn derive_kek(master_password: &str, salt_bytes: &[u8]) -> Result<SecretStri
 /// # Examples
 ///
 /// ```
+/// use secrecy::ExposeSecret;
 /// use age_vault::crypto::{derive_kek, encrypt_secret_key};
 /// # use age_vault::Error;
 /// # fn main() -> Result<(), Error> {
@@ -119,6 +120,7 @@ pub fn encrypt_secret_key(secret_key: &str, kek: &str) -> Result<Vec<u8>> {
 /// # Examples
 ///
 /// ```
+/// use secrecy::ExposeSecret;
 /// use age_vault::crypto::{derive_kek, encrypt_secret_key, decrypt_secret_key};
 /// # use age_vault::Error;
 /// # fn main() -> Result<(), Error> {
