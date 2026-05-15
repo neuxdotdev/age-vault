@@ -9,8 +9,9 @@ repository = "https://github.com/neuxdotdev/age-vault"
 homepage = "https://github.com/neuxdotdev/age-vault"
 documentation = "https://docs.rs/age-vault"
 readme = "README"
-keywords = ["crypto", "encryption", "age", "security", "wrapper"]
-categories = ["cryptography", "development-tools", "accounts"]
+keywords = ["crypto", "encryption", "age", "security", "vault"]
+categories = ["cryptography", "development-tools", "authentication"]
+
 exclude = [
     "/.github",
     "/.vscode",
