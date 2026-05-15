@@ -1,8 +1,7 @@
 use crate::error::{Error, Result};
 use argon2::password_hash::SaltString;
-use argon2::{Argon2, PasswordHash, PasswordHasher, PasswordVerifier};
-use secrecy::{ExposeSecret, SecretString};
-use zeroize::Zeroizing;
+use argon2::{Argon2, PasswordHasher};
+use secrecy::SecretString;
 pub fn derive_kek(master_password: &str) -> Result<SecretString> {
     let salt = SaltString::encode_b64(b"age-vault-salt")?;
     let argon2 = Argon2::default();
