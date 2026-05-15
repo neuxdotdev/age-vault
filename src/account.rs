@@ -71,6 +71,6 @@ pub struct Account {
     pub public_key: String,
     /// Encrypted Age secret key (encrypted with vault KEK).
     pub encrypted_secret_key: Vec<u8>,
-    /// Whether the account is enabled.
+    /// Whether the account is active.
     pub enabled: bool,
 }
