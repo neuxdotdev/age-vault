@@ -1,3 +1,5 @@
+//! Tests Integration
+
 use age_vault::{Error, Result, Role, Vault};
 use std::env;
 use std::fs;
