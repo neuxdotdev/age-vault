@@ -36,7 +36,7 @@ const METADATA_TABLE: &str = "_metadata";
 /// use neuxdb::Database;
 /// # use age_vault::Error;
 /// # fn main() -> Result<(), Error> {
-/// let mut db = Database::create("path/to/db", "password")?;
+/// let mut db = Database::create("path/to/db.ndbx", "password")?;
 /// init_accounts_table(&mut db)?;
 /// # Ok(())
 /// # }
@@ -85,7 +85,7 @@ pub fn init_accounts_table(db: &mut Database) -> Result<()> {
 /// # use age_vault::Error;
 /// # use neuxdb::Database;
 /// # fn main() -> Result<(), Error> {
-/// # let mut db = Database::create("path", "pw")?;
+/// # let mut db = Database::create("path.ndbx", "pw")?;
 /// let account = Account {
 ///     id: "123".to_string(),
 ///     name: "alice".to_string(),
@@ -136,7 +136,8 @@ pub fn save_account(db: &mut Database, account: &Account) -> Result<()> {
 ///
 /// # Panics
 ///
-/// This function panics if any database row contains fewer than 6 columns.
+/// This function may panic if any database row contains fewer than 6 columns.
+/// (This should not happen with a consistent database.)
 ///
 /// # Examples
 ///
@@ -145,7 +146,7 @@ pub fn save_account(db: &mut Database, account: &Account) -> Result<()> {
 /// # use age_vault::Error;
 /// # use neuxdb::Database;
 /// # fn main() -> Result<(), Error> {
-/// # let db = Database::open("path", "pw")?;
+/// # let db = Database::open("path.ndbx", "pw")?;
 /// let accounts = load_accounts(&db)?;
 /// for acc in accounts {
 ///     println!("{}: {}", acc.id, acc.name);
@@ -204,7 +205,7 @@ pub fn load_accounts(db: &Database) -> Result<Vec<Account>> {
 /// # use neuxdb::Database;
 /// # use age_vault::Error;
 /// # fn main() -> Result<(), Error> {
-/// # let mut db = Database::create("path", "pw")?;
+/// # let mut db = Database::create("path.ndbx", "pw")?;
 /// init_metadata_table(&mut db)?;
 /// # Ok(())
 /// # }
@@ -244,7 +245,7 @@ pub fn init_metadata_table(db: &mut Database) -> Result<()> {
 /// # use neuxdb::Database;
 /// # use age_vault::Error;
 /// # fn main() -> Result<(), Error> {
-/// # let mut db = Database::create("path", "pw")?;
+/// # let mut db = Database::create("path.ndbx", "pw")?;
 /// let salt = b"0123456789abcdef";
 /// save_metadata_salt(&mut db, salt)?;
 /// # Ok(())
@@ -285,7 +286,7 @@ pub fn save_metadata_salt(db: &mut Database, salt: &[u8]) -> Result<()> {
 /// # use neuxdb::Database;
 /// # use age_vault::Error;
 /// # fn main() -> Result<(), Error> {
-/// # let db = Database::open("path", "pw")?;
+/// # let db = Database::open("path.ndbx", "pw")?;
 /// let salt = load_metadata_salt(&db)?;
 /// assert_eq!(salt.len(), 16);
 /// # Ok(())
