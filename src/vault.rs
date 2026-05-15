@@ -30,7 +30,7 @@ use uuid::Uuid;
 /// use age_vault::{Vault, Role};
 /// # use std::path::PathBuf;
 /// # fn main() -> Result<(), Box<dyn std::error::Error>> {
-/// let path = PathBuf::from("./my_vault");
+/// let path = PathBuf::from("./my_vault.ndbx");
 /// let master = "super_secret";
 ///
 /// // Create a new vault
@@ -66,7 +66,7 @@ impl Vault {
     ///
     /// # Parameters
     ///
-    /// * `db_path` - Filesystem path where the database will be stored.
+    /// * `db_path` - Filesystem path where the database will be stored. Must have `.ndbx` extension.
     /// * `master_password` - The master password used to derive the KEK.
     ///
     /// # Returns
@@ -89,7 +89,7 @@ impl Vault {
     /// use age_vault::Vault;
     /// # use std::path::PathBuf;
     /// # fn main() -> Result<(), Box<dyn std::error::Error>> {
-    /// let vault = Vault::create("./vault.db", "my_password")?;
+    /// let vault = Vault::create("./vault.ndbx", "my_password")?;
     /// # Ok(())
     /// # }
     /// ```
@@ -113,7 +113,7 @@ impl Vault {
     ///
     /// # Parameters
     ///
-    /// * `db_path` - Path to the existing database file.
+    /// * `db_path` - Path to the existing database file. Must have `.ndbx` extension.
     /// * `master_password` - The master password (must match the one used during creation).
     ///
     /// # Returns
@@ -137,7 +137,7 @@ impl Vault {
     /// ```no_run
     /// use age_vault::Vault;
     /// # fn main() -> Result<(), Box<dyn std::error::Error>> {
-    /// let vault = Vault::open("./vault.db", "my_password")?;
+    /// let vault = Vault::open("./vault.ndbx", "my_password")?;
     /// # Ok(())
     /// # }
     /// ```
@@ -182,11 +182,11 @@ impl Vault {
     /// # use age_vault::{Vault, Role};
     /// # use std::path::PathBuf;
     /// # fn main() -> Result<(), Box<dyn std::error::Error>> {
-    /// # let path = PathBuf::from("./test_vault_add");
-    /// # let mut vault = Vault::create(&path, "master")?;
+    /// let path = PathBuf::from("./test_vault_add.ndbx");
+    /// let mut vault = Vault::create(&path, "master")?;
     /// let account = vault.add_account("bob", Role::User)?;
     /// assert_eq!(account.name, "bob");
-    /// # std::fs::remove_file(path)?;
+    /// std::fs::remove_file(path)?;
     /// # Ok(())
     /// # }
     /// ```
@@ -213,7 +213,7 @@ impl Vault {
 
     /// Removes an account by name.
     ///
-    /// Deletes the account from the database. Does nothing if the account does not exist.
+    /// Deletes the account from the database.
     ///
     /// # Parameters
     ///
@@ -235,12 +235,13 @@ impl Vault {
     /// # use age_vault::{Vault, Role};
     /// # use std::path::PathBuf;
     /// # fn main() -> Result<(), Box<dyn std::error::Error>> {
-    /// # let path = PathBuf::from("./test_vault_remove");
-    /// # let mut vault = Vault::create(&path, "master")?;
-    /// # vault.add_account("charlie", Role::User)?;
+    /// let path = PathBuf::from("./test_vault_remove.ndbx");
+    /// let mut vault = Vault::create(&path, "master")?;
+    /// vault.add_account("charlie", Role::User)?;
     /// vault.remove_account("charlie")?;
-    /// assert!(vault.get_account_by_name("charlie").is_err());
-    /// # std::fs::remove_file(path)?;
+    /// let accounts = vault.list_accounts()?;
+    /// assert!(accounts.iter().all(|a| a.name != "charlie"));
+    /// std::fs::remove_file(path)?;
     /// # Ok(())
     /// # }
     /// ```
@@ -272,13 +273,13 @@ impl Vault {
     /// # use age_vault::{Vault, Role};
     /// # use std::path::PathBuf;
     /// # fn main() -> Result<(), Box<dyn std::error::Error>> {
-    /// # let path = PathBuf::from("./test_vault_list");
-    /// # let mut vault = Vault::create(&path, "master")?;
-    /// # vault.add_account("alice", Role::Admin)?;
-    /// # vault.add_account("bob", Role::User)?;
+    /// let path = PathBuf::from("./test_vault_list.ndbx");
+    /// let mut vault = Vault::create(&path, "master")?;
+    /// vault.add_account("alice", Role::Admin)?;
+    /// vault.add_account("bob", Role::User)?;
     /// let accounts = vault.list_accounts()?;
     /// assert_eq!(accounts.len(), 2);
-    /// # std::fs::remove_file(path)?;
+    /// std::fs::remove_file(path)?;
     /// # Ok(())
     /// # }
     /// ```
@@ -315,12 +316,12 @@ impl Vault {
     /// # use age_vault::{Vault, Role};
     /// # use std::path::PathBuf;
     /// # fn main() -> Result<(), Box<dyn std::error::Error>> {
-    /// # let path = PathBuf::from("./test_vault_encrypt");
-    /// # let mut vault = Vault::create(&path, "master")?;
-    /// # vault.add_account("alice", Role::Admin)?;
+    /// let path = PathBuf::from("./test_vault_encrypt.ndbx");
+    /// let mut vault = Vault::create(&path, "master")?;
+    /// vault.add_account("alice", Role::Admin)?;
     /// let data = b"top secret";
     /// let cipher = vault.encrypt_for(&["alice"], data)?;
-    /// # std::fs::remove_file(path)?;
+    /// std::fs::remove_file(path)?;
     /// # Ok(())
     /// # }
     /// ```
@@ -366,14 +367,14 @@ impl Vault {
     /// # use age_vault::{Vault, Role};
     /// # use std::path::PathBuf;
     /// # fn main() -> Result<(), Box<dyn std::error::Error>> {
-    /// # let path = PathBuf::from("./test_vault_decrypt");
-    /// # let mut vault = Vault::create(&path, "master")?;
-    /// # vault.add_account("alice", Role::Admin)?;
+    /// let path = PathBuf::from("./test_vault_decrypt.ndbx");
+    /// let mut vault = Vault::create(&path, "master")?;
+    /// vault.add_account("alice", Role::Admin)?;
     /// let original = b"secret message";
     /// let cipher = vault.encrypt_for(&["alice"], original)?;
     /// let decrypted = vault.decrypt_with("alice", &cipher)?;
     /// assert_eq!(original, &decrypted[..]);
-    /// # std::fs::remove_file(path)?;
+    /// std::fs::remove_file(path)?;
     /// # Ok(())
     /// # }
     /// ```
