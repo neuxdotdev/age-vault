@@ -107,6 +107,7 @@ dependencies = [
  "criterion",
  "neuxcfg",
  "neuxdb",
+ "rand",
  "secrecy",
  "serde",
  "serde_json",
