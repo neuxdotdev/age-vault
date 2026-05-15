@@ -1,7 +1,8 @@
 use age_vault::{Role, Vault};
-use criterion::{Criterion, black_box, criterion_group, criterion_main};
+use criterion::{Criterion, criterion_group, criterion_main};
 use std::env;
 use std::fs;
+use std::hint::black_box;
 use uuid::Uuid;
 fn temp_db_path() -> String {
     let mut dir = env::temp_dir();
