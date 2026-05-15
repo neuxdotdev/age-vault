@@ -1,3 +1,5 @@
+//! Example Demo
+
 use age_vault::{Role, Vault};
 use std::error::Error;
 use std::path::PathBuf;
